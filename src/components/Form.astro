@@ -1,0 +1,85 @@
+---
+const strands = 30;
+const samples = 80;
+
+// Every contour starts at its right edge and has the same number of samples.
+// That correspondence lets one unbroken line travel between all three forms.
+function contour(shape: number, row: number) {
+  const tier = Math.floor(row / 10);
+  const depth = (row % 10) / 9;
+  return Array.from({ length: samples }, (_, index) => {
+    const angle = index * 2 * Math.PI / samples;
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    let x: number;
+    let y: number;
+    if (shape === 0) {
+      // Three rounded interface planes in an oblique projection.
+      const u = Math.sign(c) * Math.pow(Math.abs(c), 0.32);
+      const v = Math.sign(s) * Math.pow(Math.abs(s), 0.32);
+      x = 210 + 112 * u + 54 * v;
+      y = 85 - 25 * u + 39 * v + tier * 51 + depth * 12;
+    } else if (shape === 1) {
+      x = 210 + 112 * c;
+      y = 70 + 26 * s + tier * 51 + depth * 39;
+    } else {
+      // A ribbon twists at the crossover of a continuous delivery loop.
+      const band = (row / (strands - 1) - 0.5) * 38;
+      x = 210 + (142 + band * c) * c;
+      y = 135 + 61 * Math.sin(2 * angle) + band * s;
+    }
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  }).join(' ');
+}
+---
+<svg viewBox="0 0 420 270" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="0.85" stroke-linejoin="round" data-wireframe>
+  {[0, 1, 2].map(shape => (
+    <g class={'wire-state state-' + shape}>
+      {Array.from({ length: strands }, (_, row) => <polygon points={contour(shape, row)} />)}
+    </g>
+  ))}
+</svg>
+
+<script>
+  const svg = document.querySelector<SVGSVGElement>('[data-wireframe]');
+  const explorer = svg?.closest('fieldset');
+  if (svg && explorer) {
+    const states = Array.from(svg.querySelectorAll('g'));
+    const targets = states.map(group => Array.from(group.querySelectorAll('polygon'), line =>
+      Array.from(line.points, point => ({ x: point.x, y: point.y }))
+    ));
+    const live = states[0].cloneNode(true) as SVGGElement;
+    live.removeAttribute('class');
+    svg.append(live);
+    svg.classList.add('morphing');
+    const lines = Array.from(live.querySelectorAll('polygon'));
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+
+    function render(animate: boolean) {
+      cancelAnimationFrame(frame);
+      const choices = Array.from(explorer!.querySelectorAll<HTMLInputElement>('.focus-choice'));
+      const target = targets[choices.findIndex(choice => choice.checked)];
+      if (!target) return;
+      const start = lines.map(line => Array.from(line.points, p => ({ x: p.x, y: p.y })));
+      const since = performance.now();
+      function draw(now: number) {
+        const t = animate && !reduced.matches ? Math.min(1, (now - since) / 760) : 1;
+        const mix = t * t * (3 - 2 * t);
+        lines.forEach((line, row) => {
+          line.setAttribute('points', target[row].map((end, i) => {
+            const from = start[row][i];
+            const x = from.x + mix * (end.x - from.x);
+            const y = from.y + mix * (end.y - from.y);
+            return x.toFixed(1) + ',' + y.toFixed(1);
+          }).join(' '));
+        });
+        if (t < 1) frame = requestAnimationFrame(draw);
+      }
+      draw(since);
+    }
+    explorer.addEventListener('change', () => render(true));
+    window.addEventListener('pageshow', () => render(false));
+    render(false);
+  }
+</script>

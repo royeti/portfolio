@@ -1,0 +1,188 @@
+---
+import Form from '../components/Form.astro';
+import { focusAreas, profile, projects, skillGroups } from '../data/portfolio';
+import '../styles/site.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const asset = (path: string) => base + '/' + path.replace(/^\/+/, '');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={`Explore projects by ${profile.name}, a full-stack software engineer.`} />
+    <title>{profile.name} | Portfolio</title>
+  </head>
+  <body id="top">
+    <a class="skip" href="#intro">Skip to content</a>
+    <header>
+      <a class="brand" href="#top">{profile.name}</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#work">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="intro">
+        <div class="intro">
+          <p class="role"><i></i>{profile.role}</p>
+          <h1 id="intro">Creative<br /><em>simplicity.</em></h1>
+          <p class="bio">{profile.summary}</p>
+          <a class="cta" href="#work">Explore projects <span aria-hidden="true">&darr;</span></a>
+        </div>
+        <fieldset class="explorer">
+          <legend>What I work on</legend>
+          {focusAreas.map((area, i) => <input class="focus-choice" type="radio" name="focus" id={'focus-' + i} checked={i === 0} aria-describedby={'focus-note-' + i} />)}
+          <div class="art" aria-hidden="true"><div class="form"><Form /></div></div>
+          <div class="focus-controls">
+            {focusAreas.map((area, i) => <label for={'focus-' + i}>{area.title}</label>)}
+          </div>
+          <div class="focus-notes">
+            {focusAreas.map((area, i) => <p id={'focus-note-' + i}>{area.detail}</p>)}
+          </div>
+        </fieldset>
+      </section>
+      <section id="work" aria-labelledby="work-heading">
+        <div class="section-head"><h2 id="work-heading">Projects<span>.</span></h2></div>
+        <div class="grid">
+          {projects.map((project, index) => (
+            <article data-technologies={JSON.stringify(project.technologies)}>
+              <div class={'thumb tone-' + (index % 3)}>
+                {project.screenshot
+                  ? <img src={asset(project.screenshot)} alt={project.alt} loading="lazy" />
+                  : <div class="frame"><span>Screenshot placeholder</span></div>}
+              </div>
+              {project.additionalViews && <div hidden class="slide-controls" data-views={JSON.stringify(
+                [{ ...project, label: project.viewLabel }, ...project.additionalViews].map(view => ({
+                  label: view.label, src: asset(view.screenshot), alt: view.alt, playUrl: view.playUrl,
+                  description: view.description ?? project.description,
+                }))
+              )}>
+                <button type="button" data-step="-1" aria-label="Previous slide">&larr;</button>
+                <span aria-live="polite" aria-atomic="true">
+                  <span data-slide-label>1 / {1 + project.additionalViews.length} · {project.viewLabel}</span>
+                  <a data-play-link hidden={!project.playUrl} href={project.playUrl} target="_blank" rel="noopener noreferrer">Play ↗</a>
+                </span>
+                <button type="button" data-step="1" aria-label="Next slide">&rarr;</button>
+              </div>}
+              <div class="caption">
+                <h3>{project.url
+                  ? <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={project.title + ' (opens in a new tab)'}>{project.title} <span aria-hidden="true">&nearr;</span></a>
+                  : project.title}</h3>
+              </div>
+              {project.description && <p>{project.description}</p>}
+            </article>
+          ))}
+        </div>
+      </section>
+      <section id="skills" aria-labelledby="skills-heading">
+        <div class="section-head"><h2 id="skills-heading">Skills &amp; languages<span>.</span></h2></div>
+        <div class="skill-groups">
+          {skillGroups.map(group => (
+            <div>
+              <h3>{group.title}</h3>
+              <ul>{group.items.map(item => <li data-skill={item}>{item}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section id="contact" class="contact-section" aria-labelledby="contact-heading">
+        <h2 id="contact-heading">Contact<span>.</span></h2>
+        <address class="contact-links">
+          {[
+            { label: 'Email', value: profile.email, href: 'mailto:' + profile.email },
+            { label: 'LinkedIn', value: profile.name, href: profile.linkedin },
+          ].map(({ label, value, href }) => (
+            <a href={href}>
+              <span class="contact-label">{label}</span>
+              <span class="contact-value">{value}</span>
+              <span class="contact-arrow" aria-hidden="true">&nearr;</span>
+            </a>
+          ))}
+        </address>
+      </section>
+    </main>
+    <footer>{profile.name}<a href="#top">Back to top &uarr;</a></footer>
+    <script>
+      const work = document.querySelector('#work')!;
+      const skills = document.querySelectorAll<HTMLElement>('[data-skill]');
+      for (const controls of work.querySelectorAll<HTMLElement>('[data-views]')) {
+        const views: {label: string; src: string; alt: string; description: string; playUrl?: string}[] =
+          JSON.parse(controls.dataset.views!);
+        const card = controls.closest('article')!;
+        const image = card.querySelector('img')!;
+        const description = card.querySelector('p')!;
+        const status = controls.querySelector('[data-slide-label]')!;
+        const playLink = controls.querySelector<HTMLAnchorElement>('[data-play-link]')!;
+        let index = 0;
+        controls.hidden = false;
+        controls.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
+          button.addEventListener('click', () => {
+            index = (index + Number(button.dataset.step) + views.length) % views.length;
+            const view = views[index];
+            image.src = view.src;
+            image.alt = view.alt;
+            description.textContent = view.description;
+            playLink.hidden = !view.playUrl;
+            if (view.playUrl) playLink.href = view.playUrl;
+            else playLink.removeAttribute('href');
+            status.textContent = `${index + 1} / ${views.length} · ${view.label}`;
+          });
+        });
+      }
+      function highlightStack(card: Element | null) {
+        const stack = new Set<string>(JSON.parse(card?.getAttribute('data-technologies') ?? '[]'));
+        for (const skill of skills) {
+          skill.classList.toggle('skill-used', stack.has(skill.dataset.skill!));
+          skill.classList.toggle('skill-muted', stack.size > 0 && !stack.has(skill.dataset.skill!));
+        }
+      }
+      let hoveredCard: Element | null = null;
+      let keyboardNavigation = false;
+      const focusedCard = () => document.activeElement?.closest('#work article') ?? null;
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Tab') {
+          keyboardNavigation = true;
+          highlightStack(focusedCard());
+        }
+      });
+      document.addEventListener('pointerdown', () => {
+        keyboardNavigation = false;
+        highlightStack(hoveredCard);
+      }, true);
+      for (const card of work.querySelectorAll('article')) {
+        card.addEventListener('pointerenter', () => {
+          keyboardNavigation = false;
+          hoveredCard = card;
+          highlightStack(card);
+        });
+        card.addEventListener('pointerleave', () => {
+          hoveredCard = null;
+          highlightStack(keyboardNavigation ? focusedCard() : null);
+        });
+      }
+      work.addEventListener('focusin', () => {
+        if (keyboardNavigation) highlightStack(focusedCard());
+      });
+      work.addEventListener('focusout', event => {
+        if (!keyboardNavigation) return;
+        const next = event.relatedTarget;
+        highlightStack(next instanceof Element ? next.closest('#work article') : null);
+      });
+      const art = document.querySelector<HTMLElement>('.art');
+      const motion = matchMedia('(prefers-reduced-motion: no-preference) and (pointer: fine)');
+      art?.addEventListener('pointermove', event => {
+        if (!motion.matches) return;
+        const box = art.getBoundingClientRect();
+        art.style.setProperty('--turn', ((event.clientX - box.left) / box.width * 16 - 8) + 'deg');
+        art.style.setProperty('--tilt', (8 - (event.clientY - box.top) / box.height * 16) + 'deg');
+      });
+      art?.addEventListener('pointerleave', () => {
+        art.style.removeProperty('--turn');
+        art.style.removeProperty('--tilt');
+      });
+    </script>
+  </body>
+</html>
