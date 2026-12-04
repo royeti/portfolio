@@ -108,7 +108,7 @@ export const projects: Project[] = [
         alt: 'A blue pixel-art slime travels across grassy platforms under a cloud-filled sky.',
       },
     ],
-    technologies: ['Unity', 'JavaScript', 'Frontend development', 'Git', 'CI/CD pipelines'],
+    technologies: ['Unity', 'C#', 'Rust', 'Blender', 'JavaScript', 'Frontend development', 'Git', 'CI/CD pipelines'],
   },
 ];
 
