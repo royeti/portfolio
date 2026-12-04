@@ -1,5 +1,5 @@
 export const profile = {
-  name: 'Royette Miranda',
+  name: 'Roy Miranda',
   role: 'Full-Stack Software Engineer',
   email: 'royettemiranda@outlook.com',
   linkedin: 'https://www.linkedin.com/in/royette-miranda/',
