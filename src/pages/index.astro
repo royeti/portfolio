@@ -34,10 +34,14 @@ const asset = (path: string) => base + '/' + path.replace(/^\/+/, '');
         </div>
         <fieldset class="explorer">
           <legend>What I work on</legend>
-          {focusAreas.map((area, i) => <input class="focus-choice" type="radio" name="focus" id={'focus-' + i} checked={i === 0} aria-describedby={'focus-note-' + i} />)}
           <div class="art" aria-hidden="true"><div class="form"><Form /></div></div>
           <div class="focus-controls">
-            {focusAreas.map((area, i) => <label for={'focus-' + i}>{area.title}</label>)}
+            {focusAreas.map((area, i) => (
+              <label>
+                <input class="focus-choice" type="radio" name="focus" id={'focus-' + i} checked={i === 0} aria-describedby={'focus-note-' + i} />
+                {area.title}
+              </label>
+            ))}
           </div>
           <div class="focus-notes">
             {focusAreas.map((area, i) => <p id={'focus-note-' + i}>{area.detail}</p>)}

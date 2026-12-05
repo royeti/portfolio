@@ -103,23 +103,19 @@ footer{border-top:1px solid var(--rule);padding:24px 0;font-size:13px}.skip{posi
 .explorer legend { font: 600 .75rem/1.5 monospace; text-transform: uppercase; letter-spacing: .1em; }
 .explorer .art { margin: 12px 0 18px; overflow: hidden; border-block: 1px solid var(--rule); }
 .explorer svg { max-height: clamp(220px, 25vw, 375px); transition: color .5s ease; }
-.focus-choice { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.focus-choice { position: absolute; top: 50%; left: 50%; margin: 0; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 .focus-controls { display: flex; flex-wrap: wrap; gap: 6px; }
-.focus-controls label { cursor: pointer; padding: 9px 14px; border: 1px solid var(--rule); border-radius: 24px; font-size: .86rem; }
+.focus-controls label { position: relative; cursor: pointer; padding: 9px 14px; border: 1px solid var(--rule); border-radius: 24px; font-size: .86rem; }
 .focus-controls label:hover { border-color: var(--violet); }
-#focus-0:checked ~ .focus-controls [for="focus-0"],
-#focus-1:checked ~ .focus-controls [for="focus-1"],
-#focus-2:checked ~ .focus-controls [for="focus-2"] { background: var(--ink); color: white; border-color: var(--ink); }
-#focus-0:focus-visible ~ .focus-controls [for="focus-0"],
-#focus-1:focus-visible ~ .focus-controls [for="focus-1"],
-#focus-2:focus-visible ~ .focus-controls [for="focus-2"] { outline: 3px solid var(--violet); outline-offset: 3px; }
+.focus-controls label:has(:checked) { background: var(--ink); color: white; border-color: var(--ink); }
+.focus-controls label:has(:focus-visible) { outline: 3px solid var(--violet); outline-offset: 3px; }
 .focus-notes { display: grid; margin-top: 12px; font-size: .94rem; }
 .focus-notes p { grid-area: 1 / 1; visibility: hidden; }
-#focus-0:checked ~ .focus-notes #focus-note-0,
-#focus-1:checked ~ .focus-notes #focus-note-1,
-#focus-2:checked ~ .focus-notes #focus-note-2 { visibility: visible; }
-#focus-1:checked ~ .art svg { color: #466451; }
-#focus-2:checked ~ .art svg { color: #995030; }
+.explorer:has(#focus-0:checked) .focus-notes #focus-note-0,
+.explorer:has(#focus-1:checked) .focus-notes #focus-note-1,
+.explorer:has(#focus-2:checked) .focus-notes #focus-note-2 { visibility: visible; }
+.explorer:has(#focus-1:checked) .art svg { color: #466451; }
+.explorer:has(#focus-2:checked) .art svg { color: #995030; }
 .contact-section { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 32px; padding-block: clamp(36px, 5vw, 72px); border-top: 1px solid var(--rule); }
 .muted { color: #57574f; font-size: .9rem; }
 .contact-links { min-width: 0; font-style: normal; }
@@ -148,6 +144,6 @@ footer{border-top:1px solid var(--rule);padding:24px 0;font-size:13px}.skip{posi
 @media (prefers-reduced-motion: reduce) { .explorer svg { transition: none; } }
 
 .wire-state { display: none; }
-#focus-0:checked ~ .art svg:not(.morphing) .state-0,
-#focus-1:checked ~ .art svg:not(.morphing) .state-1,
-#focus-2:checked ~ .art svg:not(.morphing) .state-2 { display: inline; }
+.explorer:has(#focus-0:checked) .art svg:not(.morphing) .state-0,
+.explorer:has(#focus-1:checked) .art svg:not(.morphing) .state-1,
+.explorer:has(#focus-2:checked) .art svg:not(.morphing) .state-2 { display: inline; }
