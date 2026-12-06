@@ -93,6 +93,21 @@ export const projects: Project[] = [
     url: '',
     additionalViews: [
       {
+        label: 'Mantis Zero · Glasswing Scout',
+        screenshot: 'projects/mantis-zero-glasswing.gif',
+        alt: 'The green-armored rider jumps and turns to follow the flying Glasswing Scout across a rooftop.',
+      },
+      {
+        label: 'Mantis Zero · Anvil Scarab',
+        screenshot: 'projects/mantis-zero-scarab.gif',
+        alt: 'The rider closes in on the armored Anvil Scarab and chains several blade strikes.',
+      },
+      {
+        label: 'Mantis Zero · Black Hornet',
+        screenshot: 'projects/mantis-zero-hornet.gif',
+        alt: 'The rider leaps past the Black Hornet and turns to face it against the sunset skyline.',
+      },
+      {
         label: 'Bomb Jack · Rooftop Bomb Run',
         screenshot: 'projects/bomb-jack.gif',
         alt: 'Arcade gameplay with a character jumping between platforms lined with red bombs.',
